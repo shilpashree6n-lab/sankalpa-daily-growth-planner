@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sankalpa - Daily Growth Planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f8f5ef;color:#453e38}
+header{text-align:center;padding:35px 15px;background:#e9dfd1}
+header h1{font-family:Georgia,serif;font-size:36px;margin:0}
+header p{color:#74665a}
+main{max-width:850px;margin:25px auto;padding:15px}
+section{background:white;padding:22px;margin-bottom:18px;border-radius:14px;box-shadow:0 2px 12px #00000008}
+h2{font-family:Georgia,serif;color:#80644e}
+input,textarea{width:100%;padding:12px;border:1px solid #ddd2c5;border-radius:8px;margin:8px 0;font-size:15px}
+button{background:#80644e;color:white;border:0;border-radius:8px;padding:11px 18px;cursor:pointer}
+button:hover{background:#614a38}
+.item{padding:9px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:center}
+.item span{flex:1}
+footer{text-align:center;padding:25px;color:#897d70}
+</style>
+</head>
+<body>
+<header>
+<h1>Sankalpa</h1>
+<p>Set intentions. Create habits. Grow beautifully.</p>
+</header>
+<main>
+<section>
+<h2>Today's Affirmation ✨</h2>
+<p id="affirmation">I am creating a beautiful life with confidence and gratitude.</p>
+<button onclick="newAffirmation()">New Affirmation</button>
+</section>
+<section>
+<h2>My Goals 🎯</h2>
+<input id="goal" placeholder="Write your goal here">
+<button onclick="addItem('goal','goals')">Add Goal</button>
+<div id="goals"></div>
+</section>
+<section>
+<h2>Gratitude Journal 🌸</h2>
+<textarea id="gratitude" placeholder="What are you grateful for today?"></textarea>
+<button onclick="saveText('gratitude')">Save Gratitude</button>
+</section>
+<section>
+<h2>Daily Habits 🌿</h2>
+<input id="habit" placeholder="Add a daily habit">
+<button onclick="addItem('habit','habits')">Add Habit</button>
+<div id="habits"></div>
+</section>
+<section>
+<h2>My Daily Reflection</h2>
+<textarea id="reflection" placeholder="How was my day? What did I learn?"></textarea>
+<button onclick="saveText('reflection')">Save Reflection</button>
+</section>
+</main>
+<footer>Made with intention ♡ Sankalpa Daily Growth Planner</footer>
+<script>
+const affirmations=[
+"I am worthy of everything beautiful.",
+"Everything I do today brings me closer to my goals.",
+"I welcome growth, happiness and abundance.",
+"I believe in myself and my journey.",
+"I am grateful for the life I am creating."
+];
+function newAffirmation(){
+document.getElementById('affirmation').textContent=
+affirmations[Math.floor(Math.random()*affirmations.length)];
+}
+function addItem(inputId,listId){
+const input=document.getElementById(inputId);
+if(!input.value.trim())return;
+const items=JSON.parse(localStorage.getItem(listId)||'[]');
+items.push({text:input.value,done:false});
+localStorage.setItem(listId,JSON.stringify(items));
+input.value='';
+render(listId);
+}
+function render(listId){
+const container=document.getElementById(listId);
+container.innerHTML='';
+const items=JSON.parse(localStorage.getItem(listId)||'[]');
+items.forEach((item,index)=>{
+const div=document.createElement('div');
+div.className='item';
+const check=document.createElement('input');
+check.type='checkbox';
+check.checked=item.done;
+check.style.width='auto';
+check.onchange=()=>{
+items[index].done=check.checked;
+localStorage.setItem(listId,JSON.stringify(items));
+render(listId);
+};
+const span=document.createElement('span');
+span.textContent=item.text;
+if(item.done)span.style.textDecoration='line-through';
+const del=document.createElement('button');
+del.textContent='Delete';
+del.onclick=()=>{
+items.splice(index,1);
+localStorage.setItem(listId,JSON.stringify(items));
+render(listId);
+};
+div.append(check,span,del);
+container.append(div);
+});
+}
+function saveText(id){
+localStorage.setItem(id,document.getElementById(id).value);
+alert('Saved successfully!');
+}
+['goals','habits'].forEach(render);
+['gratitude','reflection'].forEach(id=>{
+document.getElementById(id).value=localStorage.getItem(id)||'';
+});
+</script>
+</body>
+</html>
